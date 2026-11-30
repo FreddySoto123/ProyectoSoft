@@ -20,6 +20,7 @@ import {
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
 import {API_URL} from '../config/api';
+import {authFetch} from '../services/authFetch';
 // --- CONFIGURACIÓN DE API ---
 
 export type RootStackParamList = {
@@ -118,7 +119,7 @@ const AppointmentsScreen: React.FC = () => {
       setError(null);
 
       try {
-        const response = await fetch(
+        const response = await authFetch(
           `${API_URL}/appointments/user/${userId}`,
         );
         if (!response.ok) {

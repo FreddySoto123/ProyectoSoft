@@ -17,6 +17,7 @@ import DateTimePicker, {
   DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
 import {API_URL} from '../config/api';
+import {authFetch} from '../services/authFetch';
 import {StackNavigationProp} from '@react-navigation/stack'; // Para tipar navigation
 
 // --- Interfaces ---
@@ -205,7 +206,7 @@ const CitaScreen = () => {
       // Usar la ruta que realmente apunta a `appointmentController.createAppointment`
       // Si es /api/citas y usa el controller correcto, está bien.
       // Si es /api/appointments, cambia la URL aquí.
-      const response = await fetch(`${API_URL}/appointments`, {
+      const response = await authFetch(`${API_URL}/appointments`, {
         // Ajustado a /appointments según controller
         method: 'POST',
         headers: {

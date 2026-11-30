@@ -2,26 +2,12 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db'); // Ajusta la ruta si es necesario
+const authMiddleware = require('../middleware/authMiddleware');
+const { requireSelfParam, requireCita } = require('../middleware/ownership');
 
-// Middleware de ejemplo para simular autenticación (REEMPLAZA CON TU AUTENTICACIÓN REAL)
-const authenticateCliente = (req, res, next) => {
-  console.log('DEBUG AUTH MIDDLEWARE: Headers recibidos:', req.headers); // Log para ver todos los headers
-  const simulatedAuthUserId = req.headers['x-user-id']; // Frontend debe enviar este header con el ID del cliente
-
-  if (simulatedAuthUserId && !isNaN(parseInt(simulatedAuthUserId, 10))) {
-    req.user = { userId: parseInt(simulatedAuthUserId, 10) };
-    console.log(`DEBUG AUTH MIDDLEWARE: Usuario autenticado simulado ID: ${req.user.userId}`);
-    next();
-  } else {
-    console.warn('DEBUG AUTH MIDDLEWARE: No se proporcionó x-user-id válido en los headers.');
-    // En un sistema real, aquí devolverías un error 401 si no hay token/autenticación válida
-    // return res.status(401).json({ error: 'Acceso no autorizado. Se requiere autenticación.' });
-    // Para pruebas, si quieres permitir que continúe sin un usuario (lo que podría fallar después):
-    // next();
-    // O, para este endpoint específico, es mejor retornar un error si no hay usuario:
-    return res.status(401).json({ error: 'Autenticación simulada fallida: falta x-user-id o no es un número.' });
-  }
-};
+// Todas las rutas de citas exigen un token JWT válido (Authorization: Bearer <token>).
+// Antes se simulaba la autenticación con la cabecera x-user-id.
+const authenticateCliente = authMiddleware;
 
 
 // --- POST /api/citas - Crear nueva cita ---
@@ -104,7 +90,7 @@ router.post('/', authenticateCliente, async (req, res) => {
 });
 
 // --- GET /api/citas/user/:userId - Obtener citas del CLIENTE ---
-router.get('/user/:userId', authenticateCliente, async (req, res) => {
+router.get('/user/:userId', authenticateCliente, requireSelfParam('userId'), async (req, res) => {
   const { userId } = req.params;
   const clienteIdAutenticado = req.user?.userId;
 
@@ -149,7 +135,7 @@ router.get('/user/:userId', authenticateCliente, async (req, res) => {
 });
 
 // --- GET /api/citas/barber/:barberUserId - Obtener citas del BARBERO ---
-router.get('/barber/:barberUserId', async (req, res) => {
+router.get('/barber/:barberUserId', authMiddleware, requireSelfParam('barberUserId'), async (req, res) => {
   const { barberUserId } = req.params;
   console.log(`BACKEND GET /citas/barber/${barberUserId}: INICIO - Consultando citas.`);
 
@@ -182,7 +168,7 @@ router.get('/barber/:barberUserId', async (req, res) => {
 });
 
 // --- GET /api/citas/:citaId - Obtener detalle de UNA cita ---
-router.get('/:citaId', async (req, res) => {
+router.get('/:citaId', authMiddleware, requireCita('participante'), async (req, res) => {
     const { citaId } = req.params;
     console.log(`BACKEND GET /citas/${citaId}: INICIO - Obteniendo detalle.`);
     try {
@@ -209,7 +195,7 @@ router.get('/:citaId', async (req, res) => {
 });
 
 // --- PUT /api/citas/:citaId/estado - Actualizar estado por BARBERO ---
-router.put('/:citaId/estado', async (req, res) => { // Asume autenticación de Barbero (no implementada aquí)
+router.put('/:citaId/estado', authMiddleware, requireCita('barbero'), async (req, res) => { // Solo el barbero de la cita
     const { citaId } = req.params;
     const { nuevoEstado } = req.body;
     console.log(`BACKEND PUT /citas/${citaId}/estado (BARBERO): INICIO - Cambiando a: ${nuevoEstado}`);
@@ -255,7 +241,7 @@ router.put('/:citaId/estado', async (req, res) => { // Asume autenticación de B
 
 
 // --- PUT /api/citas/:citaId/cancelar-cliente - Cliente cancela su cita ---
-router.put('/:citaId/cancelar-cliente', authenticateCliente, async (req, res) => {
+router.put('/:citaId/cancelar-cliente', authenticateCliente, requireCita('cliente'), async (req, res) => {
     const { citaId } = req.params;
     const clienteIdAutenticado = req.user?.userId;
 

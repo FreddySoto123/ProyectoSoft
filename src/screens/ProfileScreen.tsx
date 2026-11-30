@@ -14,6 +14,7 @@ import {launchImageLibrary} from 'react-native-image-picker';
 
 import {API_URL} from '../config/api';
 import {uploadImage, mimeTypeFromUri} from '../services/uploadImage';
+import {authFetch} from '../services/authFetch';
 // Define el tipo para los parámetros de la ruta, si usas TypeScript para la navegación
 type ProfileScreenRouteParams = {
   userId: string | number; // o el tipo que sea tu userId
@@ -36,8 +37,8 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({route}) => {
     const fetchProfile = async () => {
       console.log(`PROFILE SCREEN - Fetching profile for userId: ${userId}`);
       try {
-        const response = await fetch(
-          `${API_URL}/auth/profile/${userId}`,
+        const response = await authFetch(
+          `${API_URL}/auth/profile/me`,
         );
         const data = await response.json();
         console.log('PROFILE SCREEN - Datos recibidos de fetchProfile:', data);
@@ -138,8 +139,8 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({route}) => {
     );
 
     try {
-      const response = await fetch(
-        `${API_URL}/auth/profile/${userId}`,
+      const response = await authFetch(
+        `${API_URL}/auth/profile/me`,
         {
           method: 'PUT',
           headers: {

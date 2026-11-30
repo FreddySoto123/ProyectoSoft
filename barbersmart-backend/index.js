@@ -27,6 +27,7 @@ const serviceRoutes = require('./routes/serviceRoutes');
 const citasRoutes = require('./routes/citas.routes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const faceShapeRoutes = require('./routes/faceShapeRoutes');
+const authMiddleware = require('./middleware/authMiddleware');
 // Aquí importarías otros archivos de rutas (ej. appointmentRoutes
 // , serviceRoutes, etc.)
 
@@ -34,12 +35,13 @@ app.use('/api/auth', authRoutes); // Rutas para autenticación y perfil de usuar
 app.use('/api', barbershopRoutes); // Rutas para barberías
 app.use('/api/barbers', barberRoutes); // Rutas para perfiles de barberos
 app.use('/api/styles', styleRoutes);
-app.use('/api/simulations', simulationRoutes);
+app.use('/api/simulations', authMiddleware, simulationRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/servicios', serviceRoutes);
 app.use('/api/citas', citasRoutes);
-app.use('/api/uploads', uploadRoutes); // Subida de imágenes (la clave de ImgBB vive en el servidor)
-app.use('/api/face-shape', faceShapeRoutes);
+// Rutas que usan servicios externos con clave (ImgBB, Gemini): solo para usuarios autenticados
+app.use('/api/uploads', authMiddleware, uploadRoutes);
+app.use('/api/face-shape', authMiddleware, faceShapeRoutes);
 
 // RUTA DE PRUEBA DE CONEXIÓN A LA BASE DE DATOS Y ESTADO DEL SERVIDOR
 // -----------------------------------------------------------------

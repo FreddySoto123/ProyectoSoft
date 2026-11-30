@@ -1,6 +1,7 @@
 import {Platform} from 'react-native';
 import {API_URL} from '../config/api';
 
+import {authFetch} from './authFetch';
 /**
  * Sube una imagen local (archivo de la cámara o la galería) a través del
  * backend y devuelve su URL pública. La clave de ImgBB vive solo en el
@@ -28,7 +29,7 @@ export async function uploadImage(
     } as any);
   }
 
-  const response = await fetch(`${API_URL}/uploads/image`, {
+  const response = await authFetch(`${API_URL}/uploads/image`, {
     method: 'POST',
     body: formData,
   });

@@ -13,6 +13,7 @@ import {
 import { RouteProp, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {API_URL} from '../config/api';
+import {authFetch} from '../services/authFetch';
 import type { RootStackParamList } from './navigation/AuthNavigator'; // Ajusta la ruta
 
 
@@ -103,7 +104,7 @@ const BarberAppointmentDetailScreen: React.FC<Props> = ({ route, navigation }) =
     const fetchUrl = `${API_URL}/citas/${appointmentId}`;
     console.log(`BarberAppointmentDetail: Cargando detalle. URL: ${fetchUrl}`);
     try {
-      const response = await fetch(fetchUrl);
+      const response = await authFetch(fetchUrl);
       const responseText = await response.text();
       let data;
       try { data = JSON.parse(responseText); } catch (e) { /* ... */ return; }
@@ -126,7 +127,7 @@ const BarberAppointmentDetailScreen: React.FC<Props> = ({ route, navigation }) =
     console.log(`BarberAppointmentDetail: Actualizando estado a '${newStatusAction}' para cita ID: ${appointment.id}`);
 
     try {
-      const response = await fetch(updateUrl, {
+      const response = await authFetch(updateUrl, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nuevoEstado: newStatusAction }),

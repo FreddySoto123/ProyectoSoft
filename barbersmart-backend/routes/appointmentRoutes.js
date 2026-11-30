@@ -1,8 +1,12 @@
 // routes/appointmentRoutes.js
 const express = require('express');
 const router = express.Router();
-// ASUME que tienes un middleware de autenticación (ej. verifyToken)
-// const verifyToken = require('../middleware/authMiddleware'); // Ejemplo
+const authMiddleware = require('../middleware/authMiddleware');
+const {
+  requireSelfParam,
+  bodyFieldFromToken,
+  requireCita,
+} = require('../middleware/ownership');
 
 const {
   createAppointment,
@@ -15,39 +19,49 @@ const {
   cancelAppointmentByClient,
 } = require('../controllers/appointmentController');
 
-// Todas las rutas de citas podrían requerir autenticación
-// router.use(verifyToken); // APLICA A TODAS LAS RUTAS DE ABAJO
+// Webhook de Libélula: lo llama la pasarela de pagos, no la app, así que no lleva token.
+router.post('/libelula-callback', libelulaPaymentCallback);
+router.get('/libelula-callback', libelulaPaymentCallback);
 
-// POST /api/appointments - Crear una nueva cita (Cliente)
-router.post('/', /*verifyToken,*/ createAppointment);
+// Todas las demás rutas requieren un token válido (Authorization: Bearer <token>).
+router.use(authMiddleware);
 
-// GET /api/appointments/user/:userId - Obtener todas las citas de un cliente (Cliente)
-// El :userId aquí debería ser el del usuario autenticado, no cualquiera.
-// Es mejor obtenerlo de req.user.id del token.
-router.get('/user/:userId', getUserAppointments); // Cambiar a /user/me y usar req.user.id
+// POST /api/appointments - El cliente crea una cita (el cliente es siempre el del token)
+router.post('/', bodyFieldFromToken('usuario_id'), createAppointment);
 
-// GET /api/appointments/barber/:barberUserId - Obtener todas las citas de un barbero (Barbero)
-// Similar, el :barberUserId debería ser el del barbero autenticado.
-router.get('/barber/:barberUserId', /*verifyToken,*/ getBarberAppointments); // Cambiar a /barber/me
+// GET /api/appointments/user/:userId - Citas del cliente autenticado
+router.get('/user/:userId', requireSelfParam('userId'), getUserAppointments);
 
-// PUT /api/appointments/:citaId/status - Barbero actualiza estado_cita
-router.put('/:citaId/status', /*verifyToken,*/ updateAppointmentStatusByBarber);
+// GET /api/appointments/barber/:barberUserId - Citas del barbero autenticado
+router.get(
+  '/barber/:barberUserId',
+  requireSelfParam('barberUserId'),
+  getBarberAppointments,
+);
 
-// POST /api/appointments/:citaId/request-payment-url - Cliente solicita URL de pago
+// PUT /api/appointments/:citaId/status - El barbero de la cita cambia su estado
+router.put('/:citaId/status', requireCita('barbero'), updateAppointmentStatusByBarber);
+
+// POST /api/appointments/:citaId/request-payment-url - El cliente pide la URL de pago
 router.post(
   '/:citaId/request-payment-url',
-  /*verifyToken,*/ getLibelulaPaymentUrlForAppointment,
+  requireCita('cliente'),
+  getLibelulaPaymentUrlForAppointment,
 );
 
-// POST o GET /api/appointments/libelula-callback - Webhook de Libélula (NO necesita token de tu app)
-router.post('/libelula-callback', libelulaPaymentCallback);
-router.get('/libelula-callback', libelulaPaymentCallback); // Soportar ambos por si acaso
-
-// PUT /api/appointments/:citaId/confirm-manual-payment - Barbero confirma pago manual
+// PUT /api/appointments/:citaId/confirm-manual-payment - El barbero confirma un pago en efectivo
 router.put(
   '/:citaId/confirm-manual-payment',
-  /*verifyToken,*/ confirmManualPaymentByBarber,
+  requireCita('barbero'),
+  confirmManualPaymentByBarber,
 );
-// PUT /api/appointments/:citaId/cancel-by-client - Cliente cancela su cita
-router.put('/:citaId/cancel-by-client', cancelAppointmentByClient);
+
+// PUT /api/appointments/:citaId/cancel-by-client - El cliente cancela su cita
+router.put(
+  '/:citaId/cancel-by-client',
+  requireCita('cliente'),
+  bodyFieldFromToken('userId'),
+  cancelAppointmentByClient,
+);
+
 module.exports = router;

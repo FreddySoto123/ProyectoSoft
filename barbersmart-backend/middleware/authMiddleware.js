@@ -51,6 +51,7 @@ const authMiddleware = (req, res, next) => {
     // Asumimos que al firmar el token incluiste 'userId', 'email', 'rol'.
     req.user = {
       userId: decoded.userId,
+      id: decoded.userId, // alias: algunos controladores usan req.user.id
       email: decoded.email,
       rol: decoded.rol,
       name: decoded.name, // Si lo incluiste en el token

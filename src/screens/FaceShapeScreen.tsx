@@ -30,6 +30,7 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
 import {API_URL} from '../config/api';
 import {uploadImage, mimeTypeFromUri} from '../services/uploadImage';
+import {authFetch} from '../services/authFetch';
 type FaceShapeScreenRouteParams = {
   userId: string;
   currentFaceShape?: string | null;
@@ -188,7 +189,7 @@ const FaceShapeScreen: React.FC = () => {
       imageUrl,
     );
     try {
-      const response = await fetch(FACE_SHAPE_API_URL, {
+      const response = await authFetch(FACE_SHAPE_API_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -265,8 +266,8 @@ const FaceShapeScreen: React.FC = () => {
     }
     setIsSaving(true);
     try {
-      const response = await fetch(
-        `${API_URL}/auth/profile/${userId}`,
+      const response = await authFetch(
+        `${API_URL}/auth/profile/me`,
         {
           method: 'PUT',
           headers: {'Content-Type': 'application/json'},

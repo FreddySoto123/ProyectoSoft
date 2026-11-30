@@ -19,6 +19,7 @@ import RNFS from 'react-native-fs';
 import {PERMISSIONS, request, RESULTS, check} from 'react-native-permissions';
 
 import {API_URL} from '../../config/api';
+import {authFetch} from '../../services/authFetch';
 // Define los tipos para los parámetros de ruta (asegúrate que ImageCaptureScreen esté aquí si lo usas)
 type RootStackParamList = {
   SimulationResultScreen: {
@@ -87,7 +88,7 @@ const SimulationResultScreen: React.FC = () => {
         if (hairstyleImageUri)
           bodyPayload.hairstyleImageUri = hairstyleImageUri;
 
-        const response = await fetch(
+        const response = await authFetch(
           `${API_URL}/simulations/generate`,
           {
             method: 'POST',

@@ -21,6 +21,7 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 import {API_URL} from '../config/api';
+import {authFetch} from '../services/authFetch';
 interface AppointmentFromBackend {
   id: number;
   usuario_id: number | string;
@@ -99,7 +100,7 @@ const PaymentDataEntryScreen: React.FC = () => {
     );
 
     try {
-      const response = await fetch(
+      const response = await authFetch(
         `${API_URL}/appointments/${cita.id}/request-payment-url`,
         {
           method: 'POST',

@@ -13,6 +13,7 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import {API_URL} from '../config/api';
+import {authFetch} from '../services/authFetch';
 // Importa tu RootStackParamList (idealmente desde un archivo centralizado como AuthNavigator)
 import type { RootStackParamList } from './navigation/AuthNavigator'; // Ajusta la ruta si es necesario
 
@@ -53,7 +54,7 @@ const BarberDashboardScreen: React.FC<Props> = ({ route, navigation }) => {
       setError(null);
       try {
         // Este endpoint debe devolver las citas asignadas al 'barbero_id' que es el 'usuarios.id' del barbero.
-        const response = await fetch(`${API_URL}/citas/barber/${userId}`);
+        const response = await authFetch(`${API_URL}/citas/barber/${userId}`);
         const data = await response.json();
 
         if (response.ok) {

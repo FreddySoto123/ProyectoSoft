@@ -14,6 +14,7 @@ import {
 import { RouteProp, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {API_URL} from '../config/api';
+import {authFetch} from '../services/authFetch';
 import type { RootStackParamList } from './navigation/AuthNavigator'; // Ajusta la ruta
 
 // Tipos de estado que el barbero manejará en sus filtros.
@@ -86,7 +87,7 @@ const BarberAppointmentsListScreen: React.FC<Props> = ({ route, navigation }) =>
     if (!refreshing) setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${API_URL}/citas/barber/${barberUserId}`);
+      const response = await authFetch(`${API_URL}/citas/barber/${barberUserId}`);
       const responseText = await response.text();
       let data;
       try { data = JSON.parse(responseText); } catch (e) { /* ... */ console.error("Error parseando JSON en Lista Barbero", e); return; }
