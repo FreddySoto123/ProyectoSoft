@@ -14,6 +14,7 @@ import {
 import type {RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
+import {API_URL} from '../config/api';
 // (Tus interfaces Service, Barber, BarbershopDetails y tipos de navegación permanecen igual)
 interface Service {
   id: number | string;
@@ -90,7 +91,7 @@ const BarbershopDetailScreen: React.FC<Props> = ({route, navigation}) => {
       setError(null);
       try {
         const response = await fetch(
-          `http://localhost:3001/api/barbershops/${barbershopId}`,
+          `${API_URL}/barbershops/${barbershopId}`,
         );
         const data = await response.json();
         if (response.ok) {

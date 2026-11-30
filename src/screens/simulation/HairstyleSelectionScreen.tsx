@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 
+import {API_URL} from '../../config/api';
 interface Hairstyle {
   // Nueva interfaz para los datos del backend
   id: number | string;
@@ -59,7 +60,7 @@ const HairstyleSelectionScreen: React.FC = () => {
       console.log('HAIRSTYLE SELECTION - Fetching hairstyles...');
       try {
         const response = await fetch(
-          'http://localhost:3001/api/styles/hairstyles',
+          `${API_URL}/styles/hairstyles`,
         );
         const data = await response.json();
         if (response.ok) {

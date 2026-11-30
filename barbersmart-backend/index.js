@@ -11,9 +11,6 @@ app.use(cors());
 
 // Middleware para parsear cuerpos de solicitud JSON
 app.use(express.json());
-app.use(cors({
-  origin: 'http://localhost:3000' // Cambia al dominio/IP del cliente si quieres restringir
-}));
 // Middleware para parsear cuerpos de solicitud URL-encoded (menos común para APIs JSON, pero no hace daño)
 app.use(express.urlencoded({extended: true}));
 
@@ -27,7 +24,9 @@ const simulationRoutes = require('./routes/simulationRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 // Aquí importarías otros archivos de rutas (ej. appointmentRoutes, serviceRoutes, etc.)
 const serviceRoutes = require('./routes/serviceRoutes');
-const citasRoutes = require('./routes/citas.routes');; // <--- NUEVA IMPORTACIÓN
+const citasRoutes = require('./routes/citas.routes');
+const uploadRoutes = require('./routes/uploadRoutes');
+const faceShapeRoutes = require('./routes/faceShapeRoutes');
 // Aquí importarías otros archivos de rutas (ej. appointmentRoutes
 // , serviceRoutes, etc.)
 
@@ -39,7 +38,8 @@ app.use('/api/simulations', simulationRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/servicios', serviceRoutes);
 app.use('/api/citas', citasRoutes);
-// app.use('/api/appointments', appointmentRoutes); // Ejemplo
+app.use('/api/uploads', uploadRoutes); // Subida de imágenes (la clave de ImgBB vive en el servidor)
+app.use('/api/face-shape', faceShapeRoutes);
 
 // RUTA DE PRUEBA DE CONEXIÓN A LA BASE DE DATOS Y ESTADO DEL SERVIDOR
 // -----------------------------------------------------------------

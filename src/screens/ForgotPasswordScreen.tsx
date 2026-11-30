@@ -13,6 +13,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import emailjs from '@emailjs/browser';
+import {API_URL} from '../config/api';
 import type {RootStackParamList} from './navigation/AuthNavigator'; // Ajusta la ruta a tu AuthNavigator o donde definas los tipos
 
 // --- CONFIGURACIÓN DE EMAILJS ---
@@ -45,7 +46,7 @@ const ForgotPasswordScreen: React.FC = () => {
 
     try {
       const response = await fetch(
-        'http://localhost:3001/api/auth/initiate-password-reset',
+        `${API_URL}/auth/initiate-password-reset`,
         {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},

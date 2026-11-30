@@ -18,9 +18,8 @@ import {
 } from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3001/api';
 
+import {API_URL} from '../config/api';
 export type RootStackParamList = {
   AppointmentsScreen: {userId: number | string; refresh?: boolean};
   AppointmentDetail: {cita: AppointmentFromBackend; userId?: string | number};
@@ -158,7 +157,7 @@ const AppointmentDetailScreen: React.FC = () => {
             setIsLoading(true);
             try {
               const response = await fetch(
-                `${API_BASE_URL}/appointments/${citaActual.id}/cancel-by-client`,
+                `${API_URL}/appointments/${citaActual.id}/cancel-by-client`,
                 {
                   method: 'PUT',
                   headers: {'Content-Type': 'application/json'},

@@ -13,6 +13,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
+import {API_URL} from '../config/api';
 // Define la estructura de un objeto Barbershop (ajusta según los campos que devuelvas)
 interface Barbershop {
   id: number | string; // O el tipo de tu ID
@@ -51,7 +52,7 @@ const SelectBarbershopScreen: React.FC = () => {
       setError(null);
       console.log('SELECT BARBERSHOP SCREEN - Fetching barbershops...');
       try {
-        const response = await fetch('http://localhost:3001/api/barbershops');
+        const response = await fetch(`${API_URL}/barbershops`);
         const data = await response.json();
 
         if (response.ok) {

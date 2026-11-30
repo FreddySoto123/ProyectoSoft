@@ -12,9 +12,9 @@ import {
 } from 'react-native';
 import { RouteProp, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import {API_URL} from '../config/api';
 import type { RootStackParamList } from './navigation/AuthNavigator'; // Ajusta la ruta
 
-const API_BASE_URL = 'http://192.168.1.210:3001'; // Ajusta si es necesario
 
 // Tipos de estado que el barbero puede establecer o que la cita puede tener
 type BarberSettableAppointmentStatus = 'Aceptada' | 'Rechazada_barbero' | 'Completada'; // Añadido 'Completada'
@@ -100,7 +100,7 @@ const BarberAppointmentDetailScreen: React.FC<Props> = ({ route, navigation }) =
     // ... (código de fetchAppointmentDetail como lo tenías, asegurando que obtiene estado_de_cita y notas_cliente)
     if (!appointmentId) { /* ... */ return; }
     setLoading(true); setError(null);
-    const fetchUrl = `${API_BASE_URL}/api/citas/${appointmentId}`;
+    const fetchUrl = `${API_URL}/citas/${appointmentId}`;
     console.log(`BarberAppointmentDetail: Cargando detalle. URL: ${fetchUrl}`);
     try {
       const response = await fetch(fetchUrl);
@@ -122,7 +122,7 @@ const BarberAppointmentDetailScreen: React.FC<Props> = ({ route, navigation }) =
     if (!appointment) return;
     setUpdatingStatus(true);
     setActionBeingProcessed(newStatusAction);
-    const updateUrl = `${API_BASE_URL}/api/citas/${appointment.id}/estado`;
+    const updateUrl = `${API_URL}/citas/${appointment.id}/estado`;
     console.log(`BarberAppointmentDetail: Actualizando estado a '${newStatusAction}' para cita ID: ${appointment.id}`);
 
     try {

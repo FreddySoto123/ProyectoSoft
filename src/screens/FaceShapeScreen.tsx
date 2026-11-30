@@ -28,6 +28,8 @@ import {
 } from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
+import {API_URL} from '../config/api';
+import {uploadImage, mimeTypeFromUri} from '../services/uploadImage';
 type FaceShapeScreenRouteParams = {
   userId: string;
   currentFaceShape?: string | null;
@@ -81,10 +83,8 @@ const FACE_SHAPES = [
 ];
 
 // --- CONFIGURACIÓN DE APIs ---
-const IMGBB_API_KEY = '81fd551e66f3e290dce7e02e4f730eac'; // REEMPLAZA CON TU API KEY DE IMGBB
-const FACE_SHAPE_API_URL = 'http://localhost:5000/detect_face_shape'; // AJUSTA: IP de tu PC o localhost con adb reverse
-const FLASK_API_KEY =
-  'eyJzdWIiOiIxMjM0NTY4ODkwIiwibmFtZSI6IkpqaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ'; // La API Key de tu servidor Flask
+// La detección de la forma del rostro la hace el backend.
+const FACE_SHAPE_API_URL = `${API_URL}/face-shape/detect`;
 
 const FaceShapeScreen: React.FC = () => {
   const navigation = useNavigation<FaceShapeScreenNavigationProp>();
@@ -155,49 +155,28 @@ const FaceShapeScreen: React.FC = () => {
       });
       console.log('FACE SHAPE SCREEN - Foto tomada, path:', photo.path);
 
-      // Subir a ImgBB
-      const imgbbFormData = new FormData();
-      imgbbFormData.append('key', IMGBB_API_KEY);
-      const uriParts = photo.path.split('.');
-      const fileType = uriParts[uriParts.length - 1] || 'jpg';
-      imgbbFormData.append('image', {
-        uri: `file://${photo.path}`,
-        name: `photo_for_shape_${Date.now()}.${fileType}`,
-        type: `image/${fileType === 'webp' ? 'webp' : 'jpeg'}`, // Ajustar tipo si es necesario
-      });
-
-      console.log('FACE SHAPE SCREEN - Subiendo a ImgBB...');
-      const imgbbResponse = await fetch('https://api.imgbb.com/1/upload', {
-        method: 'POST',
-        body: imgbbFormData,
-      });
-      const imgbbData = await imgbbResponse.json();
-
-      if (imgbbResponse.ok && imgbbData.data && imgbbData.data.url) {
-        const imageUrlFromImgBB = imgbbData.data.url;
-        console.log(
-          'FACE SHAPE SCREEN - Foto subida a ImgBB:',
-          imageUrlFromImgBB,
+      // Subir la foto a través del backend
+      const fileType = photo.path.split('.').pop() || 'jpg';
+      let imageUrl: string;
+      try {
+        imageUrl = await uploadImage(
+          `file://${photo.path}`,
+          `photo_for_shape_${Date.now()}.${fileType}`,
+          mimeTypeFromUri(photo.path),
         );
-        await detectFaceShapeWithUrl(imageUrlFromImgBB);
-      } else {
-        console.error(
-          'FACE SHAPE SCREEN - Error al subir foto a ImgBB para detección:',
-          imgbbData,
-        );
+      } catch (uploadError: any) {
+        console.error('FACE SHAPE SCREEN - Error al subir la foto:', uploadError);
         Alert.alert(
           'Error de Subida',
-          `No se pudo subir la imagen para análisis: ${
-            imgbbData.error?.message || 'Error ImgBB'
-          }`,
+          `No se pudo subir la imagen para análisis: ${uploadError.message}`,
         );
         setIsDetecting(false);
+        return;
       }
+      console.log('FACE SHAPE SCREEN - Foto subida:', imageUrl);
+      await detectFaceShapeWithUrl(imageUrl);
     } catch (error) {
-      console.error(
-        'FACE SHAPE SCREEN - Error en handleTakePhoto o subida a ImgBB:',
-        error,
-      );
+      console.error('FACE SHAPE SCREEN - Error al tomar o procesar la foto:', error);
       Alert.alert('Error', 'Ocurrió un error al procesar la imagen.');
       setIsDetecting(false);
     }
@@ -213,7 +192,6 @@ const FaceShapeScreen: React.FC = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${FLASK_API_KEY}`,
         },
         body: JSON.stringify({image_url: imageUrl}),
       });
@@ -288,7 +266,7 @@ const FaceShapeScreen: React.FC = () => {
     setIsSaving(true);
     try {
       const response = await fetch(
-        `http://192.168.1.202:3001/api/auth/profile/${userId}`,
+        `${API_URL}/auth/profile/${userId}`,
         {
           method: 'PUT',
           headers: {'Content-Type': 'application/json'},

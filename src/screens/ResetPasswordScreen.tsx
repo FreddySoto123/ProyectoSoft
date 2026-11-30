@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {API_URL} from '../config/api';
 import type {RootStackParamList} from './navigation/AuthNavigator'; // Ajusta la ruta
 
 type ResetPasswordScreenRouteProp = RouteProp<
@@ -56,7 +57,7 @@ const ResetPasswordScreen: React.FC = () => {
     setLoading(true);
     try {
       const response = await fetch(
-        'http://localhost:3001/api/auth/reset-password-with-code',
+        `${API_URL}/auth/reset-password-with-code`,
         {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},

@@ -32,6 +32,7 @@ import {
   useIsFocused,
 } from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {uploadImage, mimeTypeFromUri} from '../../services/uploadImage';
 
 // Asegúrate de que estos tipos coincidan con tu navegador principal
 type RootStackParamListForImageCapture = {
@@ -47,8 +48,6 @@ type ImageCaptureScreenRouteProp = RouteProp<
   RootStackParamListForImageCapture,
   'ImageCaptureScreen'
 >;
-
-const IMGBB_API_KEY = '81fd551e66f3e290dce7e02e4f730eac'; // <-- REEMPLAZA CON TU API KEY DE IMGBB
 
 const ImageCaptureScreen: React.FC = () => {
   const navigation = useNavigation<ImageCaptureScreenNavigationProp>();
@@ -160,48 +159,22 @@ const ImageCaptureScreen: React.FC = () => {
     }
 
     setIsProcessing(true);
-    console.log('IMAGE CAPTURE - Subiendo a ImgBB:', localImageUri);
-    const formData = new FormData();
-    formData.append('key', IMGBB_API_KEY);
-    const uriParts = localImageUri.split('.');
-    const fileType = uriParts[uriParts.length - 1] || 'jpg';
-    formData.append('image', {
-      uri:
-        Platform.OS === 'android'
-          ? localImageUri
-          : localImageUri.replace('file://', ''),
-      name: `user_photo_${userId}_${Date.now()}.${fileType}`,
-      type: `image/${fileType.toLowerCase() === 'png' ? 'png' : 'jpeg'}`, // Ajustar tipo MIME
-    });
-
+    console.log('IMAGE CAPTURE - Subiendo imagen:', localImageUri);
+    const fileType = localImageUri.split('.').pop() || 'jpg';
     try {
-      const imgbbResponse = await fetch('https://api.imgbb.com/1/upload', {
-        method: 'POST',
-        body: formData,
+      const userImagePublicUrl = await uploadImage(
+        localImageUri,
+        `user_photo_${userId}_${Date.now()}.${fileType}`,
+        mimeTypeFromUri(localImageUri),
+      );
+      console.log('IMAGE CAPTURE - Imagen subida:', userImagePublicUrl);
+      navigation.navigate('HairstyleSelectionScreen', {
+        userId,
+        userImageUri: userImagePublicUrl,
       });
-      const imgbbData = await imgbbResponse.json();
-
-      if (imgbbResponse.ok && imgbbData.data && imgbbData.data.url) {
-        const userImagePublicUrl = imgbbData.data.url;
-        console.log(
-          'IMAGE CAPTURE - Imagen subida a ImgBB:',
-          userImagePublicUrl,
-        );
-        navigation.navigate('HairstyleSelectionScreen', {
-          userId,
-          userImageUri: userImagePublicUrl,
-        });
-      } else {
-        Alert.alert(
-          'Error de Subida',
-          `No se pudo subir tu imagen: ${
-            imgbbData.error?.message || 'Error desconocido de ImgBB'
-          }`,
-        );
-      }
-    } catch (error) {
-      Alert.alert('Error de Red', 'No se pudo subir tu imagen a ImgBB.');
-      console.error('Error de red subiendo a ImgBB:', error);
+    } catch (error: any) {
+      Alert.alert('Error de Subida', `No se pudo subir tu imagen: ${error.message}`);
+      console.error('IMAGE CAPTURE - Error subiendo la imagen:', error);
     } finally {
       setIsProcessing(false);
     }

@@ -20,6 +20,7 @@ import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
+import {API_URL} from '../config/api';
 interface AppointmentFromBackend {
   id: number;
   usuario_id: number | string;
@@ -46,8 +47,6 @@ type RootStackParamList = {
   PaymentDataEntry: {cita: AppointmentFromBackend};
 };
 
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3001/api';
 
 type PaymentDataEntryRouteProp = RouteProp<
   RootStackParamList,
@@ -101,7 +100,7 @@ const PaymentDataEntryScreen: React.FC = () => {
 
     try {
       const response = await fetch(
-        `${API_BASE_URL}/appointments/${cita.id}/request-payment-url`,
+        `${API_URL}/appointments/${cita.id}/request-payment-url`,
         {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},

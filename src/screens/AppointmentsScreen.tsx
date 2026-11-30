@@ -19,9 +19,8 @@ import {
 } from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
+import {API_URL} from '../config/api';
 // --- CONFIGURACIÓN DE API ---
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3001/api';
 
 export type RootStackParamList = {
   AppointmentsScreen: {userId: number | string; refresh?: boolean};
@@ -113,14 +112,14 @@ const AppointmentsScreen: React.FC = () => {
         return;
       }
       console.log(
-        `APPOINTMENTS SCREEN - Fetching para userId: ${userId} a ${API_BASE_URL}/appointments/user/${userId}`,
+        `APPOINTMENTS SCREEN - Fetching para userId: ${userId} a ${API_URL}/appointments/user/${userId}`,
       );
       if (!isRefresh && !citas.length) setLoading(true);
       setError(null);
 
       try {
         const response = await fetch(
-          `${API_BASE_URL}/appointments/user/${userId}`,
+          `${API_URL}/appointments/user/${userId}`,
         );
         if (!response.ok) {
           let errorData = {error: `Error HTTP ${response.status}`};

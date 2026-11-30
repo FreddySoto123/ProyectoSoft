@@ -18,6 +18,7 @@ import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import RNFS from 'react-native-fs';
 import {PERMISSIONS, request, RESULTS, check} from 'react-native-permissions';
 
+import {API_URL} from '../../config/api';
 // Define los tipos para los parámetros de ruta (asegúrate que ImageCaptureScreen esté aquí si lo usas)
 type RootStackParamList = {
   SimulationResultScreen: {
@@ -87,7 +88,7 @@ const SimulationResultScreen: React.FC = () => {
           bodyPayload.hairstyleImageUri = hairstyleImageUri;
 
         const response = await fetch(
-          'http://localhost:3001/api/simulations/generate',
+          `${API_URL}/simulations/generate`,
           {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},

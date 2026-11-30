@@ -15,6 +15,7 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 // Asume que tienes AsyncStorage para guardar el token y datos del usuario
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import {API_URL} from '../config/api';
 // Asegúrate que RootStackParamList está bien definida y exportada (idealmente en tu archivo de navegación)
 // Ejemplo (ajusta según tu estructura):
 // import type { RootStackParamList } from '../navigation/AuthNavigator';
@@ -74,7 +75,7 @@ const LoginScreen = () => {
     console.log('FRONTEND: Intentando iniciar sesión con:', {email, password});
 
     try {
-      const response = await fetch('http://localhost:3001/api/auth/login', {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({email: email.trim(), password}), // Enviar email sin espacios

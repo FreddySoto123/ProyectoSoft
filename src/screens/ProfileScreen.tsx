@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 
+import {API_URL} from '../config/api';
+import {uploadImage, mimeTypeFromUri} from '../services/uploadImage';
 // Define el tipo para los parámetros de la ruta, si usas TypeScript para la navegación
 type ProfileScreenRouteParams = {
   userId: string | number; // o el tipo que sea tu userId
@@ -30,14 +32,12 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({route}) => {
   const [serverAvatarUrl, setServerAvatarUrl] = useState<string | null>(null); // URL del avatar tal como vino del servidor
   const [newAvatarUri, setNewAvatarUri] = useState<string | null>(null); // URI local de la nueva imagen seleccionada
 
-  const IMGBB_API_KEY = '81fd551e66f3e290dce7e02e4f730eac'; //  <--- ¡¡¡REEMPLAZA ESTO CON TU API KEY REAL DE IMGBB!!!
-
   useEffect(() => {
     const fetchProfile = async () => {
       console.log(`PROFILE SCREEN - Fetching profile for userId: ${userId}`);
       try {
         const response = await fetch(
-          `http://localhost:3001/api/auth/profile/${userId}`,
+          `${API_URL}/auth/profile/${userId}`,
         );
         const data = await response.json();
         console.log('PROFILE SCREEN - Datos recibidos de fetchProfile:', data);
@@ -107,57 +107,20 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({route}) => {
     let finalAvatarUrlToSend = serverAvatarUrl; // Por defecto, la URL del avatar actual del servidor
 
     if (newAvatarUri) {
-      console.log(
-        'PROFILE SCREEN - Intentando subir nuevo avatar a ImgBB:',
-        newAvatarUri,
-      );
-      const imgbbFormData = new FormData();
-      imgbbFormData.append('key', IMGBB_API_KEY);
-      const uriParts = newAvatarUri.split('.');
-      const fileType = uriParts[uriParts.length - 1];
-      imgbbFormData.append('image', {
-        uri:
-          Platform.OS === 'android'
-            ? newAvatarUri
-            : newAvatarUri.replace('file://', ''),
-        name: `avatar_${userId}_${Date.now()}.${fileType}`, // Nombre de archivo más único
-        type: `image/${fileType}`,
-      });
-
+      console.log('PROFILE SCREEN - Subiendo nuevo avatar:', newAvatarUri);
+      const fileType = newAvatarUri.split('.').pop() || 'jpg';
       try {
-        const imgbbResponse = await fetch('https://api.imgbb.com/1/upload', {
-          method: 'POST',
-          body: imgbbFormData,
-        });
-        const imgbbData = await imgbbResponse.json();
-
-        if (imgbbResponse.ok && imgbbData.data && imgbbData.data.url) {
-          finalAvatarUrlToSend = imgbbData.data.url;
-          console.log(
-            'PROFILE SCREEN - Avatar subido a ImgBB exitosamente. URL:',
-            finalAvatarUrlToSend,
-          );
-        } else {
-          console.error(
-            'PROFILE SCREEN - Error al subir avatar a ImgBB:',
-            imgbbData,
-          );
-          Alert.alert(
-            'Error de Avatar',
-            `No se pudo subir la imagen: ${
-              imgbbData.error?.message || 'Error desconocido de ImgBB'
-            }`,
-          );
-          return;
-        }
-      } catch (uploadError) {
-        console.error(
-          'PROFILE SCREEN - Error de red al subir avatar a ImgBB:',
-          uploadError,
+        finalAvatarUrlToSend = await uploadImage(
+          newAvatarUri,
+          `avatar_${userId}_${Date.now()}.${fileType}`,
+          mimeTypeFromUri(newAvatarUri),
         );
+        console.log('PROFILE SCREEN - Avatar subido. URL:', finalAvatarUrlToSend);
+      } catch (uploadError: any) {
+        console.error('PROFILE SCREEN - Error al subir el avatar:', uploadError);
         Alert.alert(
-          'Error de Red (ImgBB)',
-          'No se pudo conectar con el servidor de imágenes.',
+          'Error de Avatar',
+          `No se pudo subir la imagen: ${uploadError.message}`,
         );
         return;
       }
@@ -176,7 +139,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({route}) => {
 
     try {
       const response = await fetch(
-        `http://localhost:3001/api/auth/profile/${userId}`,
+        `${API_URL}/auth/profile/${userId}`,
         {
           method: 'PUT',
           headers: {

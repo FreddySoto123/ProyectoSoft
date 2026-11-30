@@ -16,6 +16,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import DateTimePicker, {
   DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
+import {API_URL} from '../config/api';
 import {StackNavigationProp} from '@react-navigation/stack'; // Para tipar navigation
 
 // --- Interfaces ---
@@ -69,8 +70,6 @@ type CitaScreenNavigationProp = StackNavigationProp<
 
 // --- Constantes ---
 // Asegúrate de que esta sea la URL base correcta de tu backend
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001/api'; // Ajusta según tu configuración
 
 const CitaScreen = () => {
   const navigation = useNavigation<CitaScreenNavigationProp>();
@@ -102,7 +101,7 @@ const CitaScreen = () => {
       setLoading(true);
       try {
         const response = await fetch(
-          `${API_BASE_URL}/barbershops/${barberiaId}`,
+          `${API_URL}/barbershops/${barberiaId}`,
         );
         if (!response.ok) {
           throw new Error(
@@ -206,7 +205,7 @@ const CitaScreen = () => {
       // Usar la ruta que realmente apunta a `appointmentController.createAppointment`
       // Si es /api/citas y usa el controller correcto, está bien.
       // Si es /api/appointments, cambia la URL aquí.
-      const response = await fetch(`${API_BASE_URL}/appointments`, {
+      const response = await fetch(`${API_URL}/appointments`, {
         // Ajustado a /appointments según controller
         method: 'POST',
         headers: {
