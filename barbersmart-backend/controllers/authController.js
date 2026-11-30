@@ -62,7 +62,7 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
   console.log('--- LOGIN ATTEMPT (BACKEND) ---');
-  console.log('Request Body:', req.body);
+  console.log('Email:', req.body?.email); // nunca registrar la contraseña
 
   const {email, password} = req.body;
 

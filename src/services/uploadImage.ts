@@ -17,7 +17,8 @@ export async function uploadImage(
   if (Platform.OS === 'web') {
     // En la web el selector entrega un blob: o data: URL; lo convertimos a Blob.
     const blob = await (await fetch(localUri)).blob();
-    formData.append('image', blob, fileName);
+    // Los tipos de FormData de React Native no incluyen el 3er argumento del navegador
+    (formData as any).append('image', blob, fileName);
   } else {
     formData.append('image', {
       uri:

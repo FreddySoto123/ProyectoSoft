@@ -8,7 +8,10 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "vercel-build": "npx expo export -p web"
+    "vercel-build": "expo export -p web --output-dir dist",
+    "web": "expo start --web",
+    "build:web": "expo export -p web --output-dir dist",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

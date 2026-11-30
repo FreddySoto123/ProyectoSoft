@@ -1,97 +1,127 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# BarberSmart
 
-# Getting Started
+Aplicación móvil para **reservar citas en barberías**, con **pago en línea** y una **simulación de cortes con IA** que muestra cómo te quedaría un estilo antes de hacértelo.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Tiene dos tipos de usuario: el **cliente**, que reserva, paga y prueba cortes, y el **barbero**, que gestiona las citas que le asignan.
 
-## Step 1: Start Metro
+<p>
+  <img src="docs/screenshots/01-login.png" width="190" alt="Inicio de sesión">
+  <img src="docs/screenshots/02-inicio-cliente.png" width="190" alt="Inicio del cliente">
+  <img src="docs/screenshots/03-reservar-cita.png" width="190" alt="Reservar una cita">
+  <img src="docs/screenshots/04-mis-citas.png" width="190" alt="Mis citas">
+  <img src="docs/screenshots/05-citas-barbero.png" width="190" alt="Citas del barbero">
+</p>
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+<sub>Capturas de la versión web (React Native Web) con los datos de ejemplo de `db/seed.sql`.</sub>
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Funcionalidades
 
-```sh
-# Using npm
-npm start
+**Cliente**
+- Registro, inicio de sesión y recuperación de contraseña con un código enviado por correo.
+- Barberías con sus servicios, precios y barberos.
+- Reserva de citas: barbero, uno o varios servicios, fecha, hora y notas.
+- Lista de citas con su estado, y cancelación.
+- Pago de la cita con **Libélula** (pasarela boliviana): enlace o QR de pago y factura electrónica.
+- **Forma del rostro** y **simulación de cortes con IA** (Gemini): a partir de una foto propia y un estilo, genera una imagen con el corte aplicado.
+- Perfil con foto.
 
-# OR using Yarn
-yarn start
+**Barbero**
+- Panel con sus citas filtradas por estado (pendiente, aceptada, rechazada, completada, cancelada).
+- Aceptar, rechazar o completar citas, y confirmar pagos en efectivo.
+
+## Tecnologías
+
+| Parte | Tecnologías |
+|---|---|
+| App móvil | React Native 0.78, TypeScript, React Navigation, Vision Camera, AsyncStorage |
+| Versión web | Expo + React Native Web |
+| Backend | Node.js, Express 5, JWT, bcrypt, express-rate-limit, multer |
+| Base de datos | PostgreSQL |
+| Servicios externos | Google Gemini (IA), ImgBB (imágenes), Libélula (pagos), EmailJS (correos) |
+
+## Arquitectura
+
+```
+App (React Native / web) ──HTTP + JWT──▶ API REST (Express) ──▶ PostgreSQL
+                                               │
+                                               ├──▶ Gemini   (simulación de cortes)
+                                               ├──▶ ImgBB    (fotos de perfil y simulación)
+                                               ├──▶ Libélula (pagos y facturas)
+                                               └──▶ EmailJS  (códigos de recuperación)
 ```
 
-## Step 2: Build and run your app
+- La app nunca guarda claves de servicios externos: las imágenes se suben por `POST /api/uploads/image` y el backend usa su propia clave.
+- Las rutas privadas exigen `Authorization: Bearer <token>`. Un cliente solo ve sus citas y un barbero solo las que atiende (`middleware/ownership.js`).
+- El login limita los intentos por IP para frenar ataques de fuerza bruta.
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```
+├── src/
+│   ├── config/api.ts          URL del backend (un solo lugar)
+│   ├── services/              authFetch (token) y subida de imágenes
+│   └── screens/               24 pantallas (cliente, barbero, simulación, pagos)
+├── barbersmart-backend/
+│   ├── routes/ controllers/   API REST
+│   └── middleware/            autenticación JWT y control de acceso
+├── db/
+│   ├── schema.sql             esquema completo de la base
+│   └── seed.sql               datos de ejemplo
+└── web/stubs/                 reemplazos web de módulos solo nativos (cámara, archivos)
 ```
 
-### iOS
+## Cómo ejecutarlo
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Requisitos: Node.js 18+, PostgreSQL 14+ y, para la app nativa, el entorno de React Native para Android ([guía oficial](https://reactnative.dev/docs/set-up-your-environment)).
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+### 1. Base de datos
 
-```sh
-bundle install
+```bash
+createdb barbersmart
+psql -d barbersmart -f db/schema.sql
+psql -d barbersmart -f db/seed.sql
 ```
 
-Then, and every time you update your native dependencies, run:
+Cuentas de prueba (contraseña `demo1234`):
 
-```sh
-bundle exec pod install
+| Rol | Correo |
+|---|---|
+| Cliente | `cliente@barbersmart.test` |
+| Barbero | `carlos@barbersmart.test` |
+
+### 2. Backend
+
+```bash
+cd barbersmart-backend
+cp .env.example .env      # completa la conexión a la base y JWT_SECRET
+npm install
+npm start                 # http://localhost:3001
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Las claves de Gemini, ImgBB, Libélula y EmailJS son opcionales: sin ellas funcionan el registro, las barberías y las citas, pero no la simulación con IA, la subida de fotos, los pagos ni la recuperación de contraseña.
 
-```sh
-# Using npm
-npm run ios
+### 3. App
 
-# OR using Yarn
-yarn ios
+```bash
+npm install
+npm run web        # versión web en el navegador
+npm run android    # en un emulador o celular Android
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+La app busca el backend en `http://localhost:3001/api`; en el emulador de Android usa `10.0.2.2`. Para un celular físico, define `EXPO_PUBLIC_API_URL` con la IP de tu PC, por ejemplo `http://192.168.1.50:3001/api`.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## Estado del proyecto
 
-## Step 3: Modify your app
+- La **detección automática de la forma del rostro** dependía de un servicio en Python que no forma parte del repositorio. Por ahora `POST /api/face-shape/detect` responde 501 y la forma se elige manualmente.
+- La simulación usa un modelo experimental de Gemini (`gemini-2.0-flash-exp-image-generation`) que hay que actualizar a uno vigente.
+- La versión web sirve para probar y mostrar la app: la cámara y el guardado en la galería solo funcionan en Android e iOS.
 
-Now that you have successfully run the app, let's make changes!
+## Equipo
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Proyecto académico de la carrera de Ingeniería de Sistemas, desarrollado en equipo en 2025:
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+- **Ferchox**: backend, pagos con Libélula, recuperación de contraseña, seguridad y despliegue.
+- **Jhonatan Freddy Soto Ortiz** ([FreddySoto123](https://github.com/FreddySoto123)): estructura inicial de la app, inicio de sesión y registro, perfil, reserva y horario de citas.
+- **jdanigh03**: repositorio inicial del proyecto.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Licencia
 
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+[MIT](LICENSE)

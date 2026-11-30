@@ -72,7 +72,7 @@ const LoginScreen = () => {
     }
 
     setLoading(true);
-    console.log('FRONTEND: Intentando iniciar sesión con:', {email, password});
+    console.log('FRONTEND: Intentando iniciar sesión con:', email); // nunca registrar la contraseña
 
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
@@ -82,16 +82,11 @@ const LoginScreen = () => {
       });
 
       const responseText = await response.text(); // Leer como texto primero para depurar
-      console.log(
-        'FRONTEND: Respuesta del servidor (texto plano):',
-        responseText,
-      );
       console.log('FRONTEND: Status de la respuesta:', response.status);
 
       let data;
       try {
         data = JSON.parse(responseText); // Intentar parsear el texto
-        console.log('FRONTEND: Datos de la respuesta (JSON parseado):', data);
       } catch (jsonError) {
         console.error(
           'FRONTEND: Error al parsear JSON de la respuesta:',
@@ -115,12 +110,7 @@ const LoginScreen = () => {
         data.token
       ) {
         // Login exitoso y la respuesta es la esperada
-        console.log(
-          'FRONTEND: Login exitoso. Usuario:',
-          data.user,
-          'Token:',
-          data.token,
-        );
+        console.log('FRONTEND: Login exitoso. Usuario:', data.user.email); // sin el token
         Alert.alert('✅ Bienvenido', `Hola, ${data.user.name}!`);
 
         // Guardar token y datos del usuario en AsyncStorage
